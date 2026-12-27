@@ -1854,6 +1854,14 @@ int oplus_ofp_hbm_handle(void *sde_encoder_virt)
 		return -EINVAL;
 	}
 
+#if defined(CONFIG_PXLW_IRIS)
+	/* its HBM_ENABLE property is always 0 and would switch hbm off right after the primary panel */
+	if (iris_is_chip_supported() && display->display_type && (!strcmp(display->display_type, "secondary"))) {
+		OFP_DEBUG("no need to handle hbm for iris chip\n");
+		return 0;
+	}
+#endif /* CONFIG_PXLW_IRIS */
+
 	OPLUS_OFP_TRACE_BEGIN("oplus_ofp_hbm_handle");
 
 	hbm_enable = sde_connector_get_property(c_conn->base.state, CONNECTOR_PROP_HBM_ENABLE);
